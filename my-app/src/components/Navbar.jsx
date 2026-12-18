@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { FaArrowRight, FaBars, FaChevronDown, FaXmark } from 'react-icons/fa6'
+import { FaArrowRight, FaBars, FaBookmark, FaChevronDown, FaXmark } from 'react-icons/fa6'
+import VaultDrawer from './VaultDrawer'
+import { useVault } from '../hooks/useVault'
 
 gsap.registerPlugin(ScrollTrigger)
 
 const navLinks = [
   { label: 'NEXUS', href: '#hero' },
-  { label: 'VAULT', href: '#features' },
+  { label: 'VAULT', href: '#vault' },
   { label: 'PROLOGUE', href: '#story' },
   { label: 'ABOUT', href: '#about' },
   { label: 'CONTACT', href: '#contact' },
@@ -29,6 +31,8 @@ const Navbar = () => {
   const [isPlaying, setIsPlaying] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [productsOpen, setProductsOpen] = useState(false)
+  const [vaultOpen, setVaultOpen] = useState(false)
+  const { items: vaultItems } = useVault()
 
   useEffect(() => {
     const audio = new Audio('/audio/loop.mp3')
@@ -156,6 +160,7 @@ const Navbar = () => {
   }
 
   return (
+    <>
     <header ref={navRef} className="fixed inset-x-0 top-4 z-50 px-2 sm:px-4">
       <div
         ref={innerRef}
@@ -168,7 +173,7 @@ const Navbar = () => {
               alt=""
               className="h-8 w-8 rounded-md object-cover sm:h-9 sm:w-9"
             />
-            <span className="font-zentry text-base tracking-wide text-white sm:text-lg">
+            <span className="font-zentry hidden text-base tracking-wide text-white sm:inline sm:text-lg">
               ZENTRY
             </span>
           </a>
@@ -243,7 +248,24 @@ const Navbar = () => {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            onClick={() => setVaultOpen(true)}
+            aria-haspopup="dialog"
+            aria-expanded={vaultOpen}
+            aria-controls="vault-drawer"
+            aria-label={`Open vault, ${vaultItems.length} saved`}
+            className={`font-general flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-2 text-[9px] font-semibold uppercase tracking-[0.12em] transition-colors duration-300 sm:px-3 sm:text-[10px] ${
+              vaultItems.length > 0
+                ? 'border-[#EDFF66]/60 text-[#EDFF66] hover:border-[#EDFF66] hover:bg-[#EDFF66] hover:text-black'
+                : 'border-white/15 text-white/80 hover:border-[#EDFF66]/60 hover:text-[#EDFF66]'
+            }`}
+          >
+            <FaBookmark aria-hidden="true" className="text-[9px]" />
+            VAULT [{vaultItems.length}]
+          </button>
+
           <button
             type="button"
             onClick={toggleAudio}
@@ -309,6 +331,9 @@ const Navbar = () => {
         </nav>
       </div>
     </header>
+
+    <VaultDrawer open={vaultOpen} onClose={() => setVaultOpen(false)} />
+  </>
   )
 }
 
