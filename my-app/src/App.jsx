@@ -3,6 +3,7 @@ import Hero from './components/Hero'
 import About from './components/About'
 import Features from './components/Features'
 import Story from './components/Story'
+import GameVault from './components/GameVault'
 import RealmGallery from './components/RealmGallery'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
@@ -17,6 +18,7 @@ function App() {
         <Hero />
         <About />
         <Features />
+        <GameVault />
         <Story />
         <RealmGallery />
         <Contact />
