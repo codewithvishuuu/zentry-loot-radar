@@ -93,7 +93,7 @@ const SideDrawer = ({ open, onClose, labelledBy, id, children, panelClass = 'max
         aria-modal="true"
         aria-labelledby={labelledBy}
         tabIndex={-1}
-        className={`absolute right-0 top-0 flex h-full w-full flex-col border-l border-white/10 bg-[#0B0B0F] text-[#DFDFF0] shadow-[-30px_0_80px_rgba(0,0,0,0.6)] outline-none ${panelClass}`}
+        className={`absolute right-0 top-0 flex h-full w-full flex-col border-l border-white/10 bg-[#0B0B0F]/95 text-[#DFDFF0] shadow-[-30px_0_80px_rgba(0,0,0,0.6)] backdrop-blur-2xl outline-none ${panelClass}`}
       >
         {children}
       </aside>

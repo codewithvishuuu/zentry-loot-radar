@@ -1,19 +1,36 @@
 import { useSyncExternalStore } from 'react'
+import { toVaultGame } from '../utils/rawg'
 
-const STORAGE_KEY = 'zentry_vault_v1'
+const STORAGE_KEY = 'zentry_rawg_vault_v1'
 const listeners = new Set()
+
+const cleanVault = (list) => {
+  const seen = new Set()
+  const cleaned = []
+
+  for (const entry of list) {
+    const game = toVaultGame(entry)
+    if (game.id === undefined || game.id === null || !game.name) continue
+    const id = String(game.id)
+    if (seen.has(id)) continue
+    seen.add(id)
+    cleaned.push(game)
+  }
+
+  return cleaned
+}
 
 const readVault = () => {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     const parsed = raw ? JSON.parse(raw) : []
-    return Array.isArray(parsed) ? parsed : []
+    return Array.isArray(parsed) ? cleanVault(parsed) : []
   } catch {
     return []
   }
 }
 
-let items = readVault()
+let items = typeof window !== 'undefined' ? readVault() : []
 
 const emit = () => listeners.forEach((listener) => listener())
 
@@ -34,29 +51,26 @@ const subscribe = (listener) => {
 
 const getSnapshot = () => items
 
-// Vitest free, shared across every component that calls useVault().
-const worthOf = (item) => {
-  if (item.kind !== 'giveaway') return 0
-  const match = String(item.worth || '').match(/(\d+(?:\.\d+)?)/)
-  return match ? Number(match[1]) : 0
-}
-
-const toggleItem = (item) => {
-  if (!item?.id) return
-  if (items.some((saved) => saved.id === item.id)) {
-    commit(items.filter((saved) => saved.id !== item.id))
+const toggleItem = (game) => {
+  if (game?.id === undefined || game?.id === null || !String(game?.name || '').trim()) {
+    return
+  }
+  const id = String(game.id)
+  if (items.some((saved) => String(saved.id) === id)) {
+    commit(items.filter((saved) => String(saved.id) !== id))
   } else {
-    commit([{ ...item }, ...items])
+    commit([toVaultGame(game), ...items])
   }
 }
 
 const removeItem = (id) => {
-  commit(items.filter((saved) => saved.id !== id))
+  const key = String(id)
+  commit(items.filter((saved) => String(saved.id) !== key))
 }
 
 const clearVault = () => commit([])
 
-const isSaved = (id) => items.some((saved) => saved.id === id)
+const isSaved = (id) => items.some((saved) => String(saved.id) === String(id))
 
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (event) => {
@@ -75,6 +89,5 @@ export const useVault = () => {
     isSaved,
     removeItem,
     clearVault,
-    totalValueSaved: vault.reduce((sum, item) => sum + worthOf(item), 0),
   }
 }
